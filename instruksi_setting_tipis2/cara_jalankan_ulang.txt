@@ -1,0 +1,13 @@
+== dengan server.js, jika ingin jalankan ulang, maka==
+
+-Pastikan Mosquitto Aktif: Cek di Task Manager Services (biasanya otomatis aktif sejak laptop menyala).
+-Nyalakan Hardware: Hubungkan ESP32 ke sumber daya agar ia otomatis tersambung ke Wi-Fi dan mulai mengirim data.
+-Jalankan Backend Server: Buka VS Code, lalu jalankan perintah node server.js di terminal.
+-Buka Browser: Akses alamat http://localhost:3000.
+
+== dengan server.py, jika ingin jalankan ulang, maka==
+
+-Pastikan Mosquitto Aktif: Sama seperti sebelumnya, cek di Task Manager Services agar broker MQTT siap menjembatani data.
+-Nyalakan Hardware: Hubungkan ESP32 ke sumber daya agar dia mulai mengirimkan data suhu ke MQTT.
+-Jalankan Backend Python: Buka VS Code, lalu jalankan perintah python server.py di terminal. Langkah ini akan otomatis mengaktifkan database SQLite dan server HTTP port 5000.
+-Buka Browser: Akses alamat http://localhost:5000 untuk melihat kartu suhu dengan angka yang diperbarui secara otomatis.

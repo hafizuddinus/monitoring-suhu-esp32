@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoring Suhu ESP32</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background: #f4f4f9; padding: 50px; }
+        .card { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); display: inline-block; }
+        h1 { color: #333; }
+        .suhu { font-size: 48px; color: #ff5722; font-weight: bold; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Data Sensor ESP32</h1>
+        <div class="suhu"><span id="nilai-suhu">...</span> °C</div>
+        <p>Status: Terhubung ke Server 📡</p>
+    </div>
+<div class="card" style="margin-top: 20px; width: 80%; max-width: 600px;">
+    <h2>Riwayat Suhu Real-Time</h2>
+    <canvas id="grafikSuhu"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Fungsi untuk mengambil data terbaru dari server secara berkala
+// 1. Inisialisasi Grafik Chart.js
+        const ctx = document.getElementById('grafikSuhu').getContext('2d');
+        const grafikSuhu = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [], // Tempat label waktu (X)
+                datasets: [{
+                    label: 'Suhu (°C)',
+                    data: [], // Tempat angka suhu (Y)
+                    borderColor: '#ff5722',
+                    backgroundColor: 'rgba(255, 87, 34, 0.1)',
+                    borderWidth: 2,
+                    tension: 0.3 // Membuat garis agak melengkung halus
+                }]
+            },
+            options: {
+                scales: {
+                    y: { beginAtZero: false } // Mengikuti rentang suhu riil
+                }
+            }
+        });
+
+        // 2. Fungsi Ambil Data & Perbarui Grafik
+        async function ambilData() {
+            try {
+                const respon = await fetch('http://localhost:5000/api/suhu');
+                const data = await respon.json();
+                
+                if (data.length > 0) {
+                    // Tampilkan angka terbaru di kartu suhu
+                    document.getElementById('nilai-suhu').innerText = data[0].nilai;
+
+                    // Balik urutan data agar data lama di kiri dan data baru di kanan grafik
+                    const dataTerbalik = [...data].reverse();
+
+                    // Ambil larik waktu dan nilai untuk grafik
+                    const labelWaktu = dataTerbalik.map(item => {
+                        // Mengambil bagian jam:menit:detik saja agar tidak terlalu panjang
+                        return item.waktu.split(' ')[1] || item.waktu;
+                    });
+                    const nilaiSuhu = dataTerbalik.map(item => item.nilai);
+
+                    // Masukkan data baru ke dalam grafik
+                    grafikSuhu.data.labels = labelWaktu;
+                    grafikSuhu.data.datasets[0].data = nilaiSuhu;
+                    
+                    // Perbarui tampilan grafik
+                    grafikSuhu.update();
+                }
+            } catch (err) {
+                console.error("Gagal mengambil data:", err);
+            }
+        }
+
+        // Jalankan fungsi secara otomatis setiap 2 detik
+        setInterval(ambilData, 2000);
+        
+        // Jalankan sekali di awal
+        ambilData();
+    </script>
+</body>
+</html>
